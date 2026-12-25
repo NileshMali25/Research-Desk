@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResearchDesk — Multi-Agent Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- 1. Fixed Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#top" class="logo" id="logoLink">
+        ResearchDesk<sup class="logo-mark">●</sup>
+      </a>
+      <button type="button" id="menuBtn" class="menu-pill" aria-expanded="false" aria-controls="drawer">
+        <span id="menuBtnLabel">Menu</span>
+        <svg id="menuIcon" class="menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m18 15-6-6-6 6" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-screen Drawer Overlay -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <nav class="drawer-nav" aria-label="Menu">
+      <a href="#top" class="drawer-link" data-drawer-action="research">Research</a>
+      <a href="#results" class="drawer-link" data-drawer-action="report">Report</a>
+      <a href="#results" class="drawer-link" data-drawer-action="critic">Critic</a>
+      <a href="#results" class="drawer-link" data-drawer-action="search">Sources</a>
+      <a href="#recent" class="drawer-link" data-drawer-action="recent">Recent</a>
+    </nav>
+    <div class="drawer-footer">
+      <span id="drawerModelText">openai/gpt-oss-120b · groq</span>
+      <span>Multi-Agent Research Pipeline</span>
+    </div>
+  </div>
+
+  <!-- 2. Hero Section -->
+  <section id="top" class="hero">
+    <!-- Curved decorative lines (generated via JS: 20 left, 20 right, 20 top mobile) -->
+    <div class="hero-lines hero-lines-left" id="linesLeft" aria-hidden="true"></div>
+    <div class="hero-lines hero-lines-right" id="linesRight" aria-hidden="true"></div>
+    <div class="hero-lines-top" id="linesTop" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <!-- Ticker Row -->
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track" id="tickerTrack">
+          <span class="ticker-item">Search Agent</span>
+          <span class="ticker-item">web_search</span>
+          <span class="ticker-item">Reader Agent</span>
+          <span class="ticker-item">scrape_url</span>
+          <span class="ticker-item">Writer Chain</span>
+          <span class="ticker-item">Critic Chain</span>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <h1 class="hero-title">
+        Deep research <span class="serif italic">powered</span><sup class="title-mark">®</sup> by agents.
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="hero-subtitle">
+        Four specialized agents search the web, scrape primary sources, draft structured reports, and score every claim — on demand.
+      </p>
+
+      <!-- Topic Composer (Alwayzz pill style) -->
+      <form id="researchForm" class="hero-form" autocomplete="off">
+        <div class="hero-input-pill">
+          <input
+            id="topicInput"
+            type="text"
+            class="hero-input"
+            placeholder="Ask a research topic to investigate..."
+            maxlength="500"
+            required
+          />
+          <button id="runBtn" type="submit" class="cta-primary">Run Research</button>
+          <button id="stopBtn" type="button" class="cta-stop hidden">Stop</button>
+        </div>
+      </form>
+
+      <!-- Live Model Status Pill (mirrors book-button style) -->
+      <div class="cta-row">
+        <div id="statusPill" class="status-pill">
+          <span id="statusDot" class="status-dot loading"></span>
+          <div class="status-pill-text">
+            <span id="statusModel" class="status-pill-primary">Loading model…</span>
+            <span id="statusSub" class="status-pill-secondary">Connecting to FastAPI</span>
+          </div>
+        </div>
+        <button id="jumpResultsBtn" type="button" class="cta-subtle hidden">
+          View latest report ↓
+        </button>
+      </div>
+
+      <p id="envWarning" class="env-warning hidden"></p>
+      <div id="errorBox" class="error-box hidden" role="alert"></div>
+    </div>
+
+    <!-- Progressive Bottom Blur -->
+    <div class="hero-blur" aria-hidden="true"></div>
+  </section>
+
+  <!-- 3. Pipeline Strip (adapts TrustedBy layout to our 4-step pipeline) -->
+  <section class="pipeline-section" aria-label="Pipeline stages">
+    <div class="pipeline-inner">
+      <p class="pipeline-label">
+        Four-stage research pipeline running live
+      </p>
+      <div class="pipeline-stages">
+        <button type="button" class="stage" data-step="search" data-tab="search">
+          <span class="stage-top">
+            <span class="stage-num">01</span>
+            <span class="stage-state" id="state-search">Idle</span>
+          </span>
+          <span class="stage-name serif italic">Search</span>
+          <span class="stage-tool">web_search</span>
+        </button>
+
+        <button type="button" class="stage" data-step="reader" data-tab="scraped">
+          <span class="stage-top">
+            <span class="stage-num">02</span>
+            <span class="stage-state" id="state-reader">Idle</span>
+          </span>
+          <span class="stage-name">Reader</span>
+          <span class="stage-tool">scrape_url</span>
+        </button>
+
+        <button type="button" class="stage" data-step="writer" data-tab="report">
+          <span class="stage-top">
+            <span class="stage-num">03</span>
+            <span class="stage-state" id="state-writer">Idle</span>
+          </span>
+          <span class="stage-name serif italic">Writer</span>
+          <span class="stage-tool">writer_chain</span>
+        </button>
+
+        <button type="button" class="stage" data-step="critic" data-tab="critic">
+          <span class="stage-top">
+            <span class="stage-num">04</span>
+            <span class="stage-state" id="state-critic">Idle</span>
+          </span>
+          <span class="stage-name">Critic</span>
+          <span class="stage-tool">critic_chain</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Results Section -->
+  <section id="results" class="results-section hidden">
+    <div class="results-inner">
+      <div class="results-header">
+        <div>
+          <p class="results-eyebrow hidden" id="runStatusLine"></p>
+          <h2 id="resultTopic" class="results-topic"></h2>
+        </div>
+        <div class="results-actions">
+          <button id="copyBtn" type="button" class="action-pill" disabled>Copy</button>
+          <button id="downloadBtn" type="button" class="action-pill" disabled>Download .md</button>
+          <button id="printBtn" type="button" class="action-pill" disabled>Print</button>
+        </div>
+      </div>
+
+      <div class="tabs-row" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" data-tab="report">Report</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="critic">Critic</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="search">Search</button>
+        <button type="button" class="tab-btn" role="tab" data-tab="scraped">Scraped</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-report" role="tabpanel">
+        <article id="reportContent" class="prose report-prose"></article>
+      </div>
+
+      <div class="tab-panel" id="panel-critic" role="tabpanel">
+        <div id="criticContent"></div>
+      </div>
+
+      <div class="tab-panel" id="panel-search" role="tabpanel">
+        <div id="searchSources" class="sources-row hidden"></div>
+        <div id="searchContent" class="prose"></div>
+      </div>
+
+      <div class="tab-panel" id="panel-scraped" role="tabpanel">
+        <div id="scrapedContent" class="prose"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Recent Sessions -->
+  <section id="recent" class="recent-section hidden">
+    <div class="recent-inner">
+      <div class="recent-header">
+        <span class="recent-title">Recent <span class="serif italic">research</span></span>
+        <button id="clearHistoryBtn" type="button" class="text-link">Clear all</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="logo-small serif italic">ResearchDesk</span>
+      <span class="footer-meta">Powered by your existing agents.py, tools.py &amp; pipeline.py</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

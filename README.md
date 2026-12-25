@@ -68,10 +68,4 @@ ResearchDesk runs a 4-stage research pipeline (`pipeline.py` & `agents.py`) usin
 
 ---
 
-## Deployment (Render)
 
-This repository includes [render.yaml](render.yaml) for one-click Blueprint deployment on [Render](https://render.com):
-- **Build Command:** `pip install -r requirements.txt && pip install fastapi uvicorn`
-- **Start Command:** `uvicorn app:app --host 0.0.0.0 --port $PORT`
-- **Health Check:** `/api/health`
-- **Required Env Vars:** `GROQ_API_KEY`, `TAVILY_API_KEY`
